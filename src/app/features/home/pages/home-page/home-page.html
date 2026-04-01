@@ -44,6 +44,81 @@
 		</div>
 	</div>
 
+	<section class="shopping-intelligence">
+		<div class="container">
+			<div class="shopping-intelligence__hero">
+				<div>
+					<p class="shopping-intelligence__eyebrow">Store control center</p>
+					<h2>Real search, category flow, likes and cart in one place</h2>
+					<p>
+						Active category: <strong>{{ activeCategory() }}</strong>
+						<span *ngIf="store.searchQuery().trim()"> · Search: <strong>{{ store.searchQuery() }}</strong></span>
+					</p>
+				</div>
+
+				<div class="shopping-intelligence__actions">
+					<button type="button" class="shopping-intelligence__action shopping-intelligence__action--dark" (click)="openPanel('cart')">Open cart</button>
+					<button type="button" class="shopping-intelligence__action" (click)="openPanel('wishlist')">Open likes</button>
+					<button type="button" class="shopping-intelligence__action" (click)="openPanel('account')">Open account</button>
+					<button type="button" class="shopping-intelligence__action" *ngIf="activeCategory() !== 'All' || !!store.searchQuery().trim()" (click)="clearFilters()">Reset filters</button>
+				</div>
+			</div>
+
+			<div class="shopping-intelligence__stats">
+				<div class="intelligence-stat">
+					<span>{{ store.searchResultCount() }}</span>
+					<p>Matching products</p>
+				</div>
+				<div class="intelligence-stat">
+					<span>{{ store.wishlistCount() }}</span>
+					<p>Liked items</p>
+				</div>
+				<div class="intelligence-stat">
+					<span>{{ store.cartCount() }}</span>
+					<p>Items in cart</p>
+				</div>
+				<div class="intelligence-stat">
+					<span>{{ store.savedSearches().length }}</span>
+					<p>Saved searches</p>
+				</div>
+			</div>
+
+			<div class="department-grid">
+				<button type="button" class="department-card" *ngFor="let department of departmentCards()" (click)="selectCategory(department.primaryFilter)">
+					<div class="department-card__icon">
+						<img [src]="department.icon" [alt]="department.alt" width="34" height="34">
+					</div>
+					<div class="department-card__content">
+						<h3>{{ department.title }}</h3>
+						<p>{{ department.filters.length }} focused filters</p>
+						<div class="department-card__chips">
+							<span *ngFor="let filter of department.filters | slice:0:3">{{ filter.label }}</span>
+						</div>
+					</div>
+				</button>
+			</div>
+
+			<div class="shopping-intelligence__spotlight" *ngIf="spotlightProducts().length">
+				<div class="spotlight-copy">
+					<p class="shopping-intelligence__eyebrow">Search spotlight</p>
+					<h3>Best current matches</h3>
+					<p>These products react instantly to category changes and search updates, so the demo feels like a real storefront.</p>
+				</div>
+
+				<div class="spotlight-grid">
+					<button type="button" class="spotlight-card" *ngFor="let product of spotlightProducts()" (click)="showQuickView(product)">
+						<img [src]="product.image" [alt]="product.title">
+						<div>
+							<p>{{ product.group }}</p>
+							<h4>{{ product.title }}</h4>
+							<span>${{ product.price | number:'1.2-2' }}</span>
+						</div>
+					</button>
+				</div>
+			</div>
+		</div>
+	</section>
+
 	<div class="product-container">
 		<div class="container">
 			<div class="sidebar has-scrollbar" [class.active]="store.isSidebarOpen()">

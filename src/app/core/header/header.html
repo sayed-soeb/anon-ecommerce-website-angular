@@ -42,26 +42,57 @@
 					type="search"
 					name="search"
 					class="search-field"
-					placeholder="Enter your product name..."
+					placeholder="Search jackets, watches, perfume..."
 					[(ngModel)]="searchTerm"
+					(focus)="openSearchDropdown()"
+					(blur)="closeSearchDropdown()"
+					(keyup.enter)="submitSearch()"
 				>
 
-				<button type="button" class="search-btn" (click)="focusSearch()">
+				<button type="button" class="search-btn" (click)="submitSearch()">
 					<ion-icon name="search-outline"></ion-icon>
 				</button>
+
+				<div class="search-suggestions" *ngIf="isSearchDropdownVisible()">
+					<div class="search-suggestions__header">
+						<div>
+							<p class="search-suggestions__eyebrow">Search studio</p>
+							<h3>{{ store.searchResultCount() }} matches in catalog</h3>
+						</div>
+						<button type="button" class="search-suggestions__clear" *ngIf="store.searchQuery().trim()" (click)="clearSearchDropdown()">Clear</button>
+					</div>
+
+					<div class="search-suggestions__recent" *ngIf="store.savedSearches().length">
+						<button type="button" class="search-history-chip" *ngFor="let search of store.savedSearches()" (click)="useRecentSearch(search)">
+							{{ search }}
+						</button>
+					</div>
+
+					<div class="search-suggestion" *ngFor="let suggestion of store.searchSuggestions()" (click)="applySuggestion(suggestion.id)">
+						<img [src]="suggestion.image" [alt]="suggestion.title">
+						<div>
+							<p>{{ suggestion.title }}</p>
+							<span>{{ suggestion.group }} · {{ suggestion.category }}</span>
+						</div>
+					</div>
+
+					<p class="search-suggestions__empty" *ngIf="store.searchQuery().trim() && !store.searchSuggestions().length">
+						No instant matches. Press enter to keep the current search filter active.
+					</p>
+				</div>
 			</div>
 
 			<div class="header-user-actions">
-				<button type="button" class="action-btn" aria-label="Profile">
+				<button type="button" class="action-btn" aria-label="Profile" [class.active]="store.isPanelOpen('account')" (click)="openPanel('account')">
 					<ion-icon name="person-outline"></ion-icon>
 				</button>
 
-				<button type="button" class="action-btn" aria-label="Wishlist" (click)="store.setCategory('All')">
-					<ion-icon name="heart-outline"></ion-icon>
+				<button type="button" class="action-btn" aria-label="Wishlist" [class.active]="store.isPanelOpen('wishlist')" (click)="openPanel('wishlist')">
+					<ion-icon [name]="store.isPanelOpen('wishlist') ? 'heart' : 'heart-outline'"></ion-icon>
 					<span class="count">{{ store.wishlistCount() }}</span>
 				</button>
 
-				<button type="button" class="action-btn" aria-label="Cart">
+				<button type="button" class="action-btn" aria-label="Cart" [class.active]="store.isPanelOpen('cart')" (click)="openPanel('cart')">
 					<ion-icon name="bag-handle-outline"></ion-icon>
 					<span class="count">{{ store.cartCount() }}</span>
 				</button>
@@ -132,11 +163,12 @@
 			<ion-icon name="home-outline"></ion-icon>
 		</button>
 
-		<button type="button" class="action-btn" (click)="store.openSidebar()">
-			<ion-icon name="grid-outline"></ion-icon>
+		<button type="button" class="action-btn" [class.active]="store.isPanelOpen('wishlist')" (click)="openPanel('wishlist')">
+			<ion-icon [name]="store.isPanelOpen('wishlist') ? 'heart' : 'heart-outline'"></ion-icon>
+			<span class="count">{{ store.wishlistCount() }}</span>
 		</button>
 
-		<button type="button" class="action-btn">
+		<button type="button" class="action-btn" [class.active]="store.isPanelOpen('cart')" (click)="openPanel('cart')">
 			<ion-icon name="bag-handle-outline"></ion-icon>
 			<span class="count">{{ store.cartCount() }}</span>
 		</button>
@@ -178,4 +210,171 @@
 			</li>
 		</ul>
 	</nav>
+
+	<div class="header-panel-layer" *ngIf="store.activePanel()">
+		<button type="button" class="header-panel-layer__backdrop" (click)="closePanel()"></button>
+
+		<aside class="header-panel" [class.active]="store.isPanelOpen('account')">
+			<div class="header-panel__header">
+				<div>
+					<p class="header-panel__eyebrow">Account hub</p>
+					<h2>{{ accountSummary().name }}</h2>
+				</div>
+				<button type="button" class="header-panel__close" (click)="closePanel()">
+					<ion-icon name="close-outline"></ion-icon>
+				</button>
+			</div>
+
+			<div class="account-grid">
+				<div class="account-stat">
+					<span>{{ store.wishlistCount() }}</span>
+					<p>Saved picks</p>
+				</div>
+				<div class="account-stat">
+					<span>{{ store.cartCount() }}</span>
+					<p>Bag items</p>
+				</div>
+				<div class="account-stat">
+					<span>{{ store.savedSearches().length }}</span>
+					<p>Recent searches</p>
+				</div>
+			</div>
+
+			<div class="account-membership">
+				<p class="header-panel__eyebrow">Membership</p>
+				<h3>{{ accountSummary().tier }}</h3>
+				<p>Fast checkout demo, saved profile and curated drops are active on this browser.</p>
+			</div>
+
+			<div class="account-form">
+				<label>
+					<span>Name</span>
+					<input type="text" name="account-name" [(ngModel)]="accountForm.name">
+				</label>
+				<label>
+					<span>Email</span>
+					<input type="email" name="account-email" [(ngModel)]="accountForm.email">
+				</label>
+				<label>
+					<span>Phone</span>
+					<input type="text" name="account-phone" [(ngModel)]="accountForm.phone">
+				</label>
+				<label>
+					<span>City</span>
+					<input type="text" name="account-city" [(ngModel)]="accountForm.city">
+				</label>
+				<label>
+					<span>Tier</span>
+					<select name="account-tier" [(ngModel)]="accountForm.tier">
+						<option value="Silver member">Silver member</option>
+						<option value="Gold member">Gold member</option>
+						<option value="Platinum member">Platinum member</option>
+					</select>
+				</label>
+			</div>
+
+			<button type="button" class="header-panel__primary" (click)="saveAccount()">Save account details</button>
+
+			<div class="account-searches" *ngIf="store.savedSearches().length">
+				<p class="header-panel__eyebrow">Continue shopping</p>
+				<button type="button" class="search-history-chip" *ngFor="let search of store.savedSearches()" (click)="useRecentSearch(search); closePanel()">
+					{{ search }}
+				</button>
+			</div>
+		</aside>
+
+		<aside class="header-panel" [class.active]="store.isPanelOpen('wishlist')">
+			<div class="header-panel__header">
+				<div>
+					<p class="header-panel__eyebrow">Liked items</p>
+					<h2>{{ store.wishlistCount() }} saved products</h2>
+				</div>
+				<button type="button" class="header-panel__close" (click)="closePanel()">
+					<ion-icon name="close-outline"></ion-icon>
+				</button>
+			</div>
+
+			<div class="panel-list" *ngIf="store.wishlistProducts().length; else wishlistEmpty">
+				<div class="panel-item" *ngFor="let product of store.wishlistProducts()">
+					<button type="button" class="panel-item__media" (click)="openProduct(product)">
+						<img [src]="product.image" [alt]="product.title">
+					</button>
+					<div class="panel-item__content">
+						<button type="button" class="panel-item__title" (click)="openProduct(product)">{{ product.title }}</button>
+						<p>{{ product.group }} · ${{ product.price | number:'1.2-2' }}</p>
+						<div class="panel-item__actions">
+							<button type="button" class="panel-item__ghost" (click)="store.moveWishlistToCart(product.id)">Move to cart</button>
+							<button type="button" class="panel-item__ghost" (click)="store.toggleWishlist(product.id)">Remove</button>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<ng-template #wishlistEmpty>
+				<div class="panel-empty">
+					<h3>Your likes are empty</h3>
+					<p>Save standout products here and move them to cart when you are ready.</p>
+					<div class="panel-empty__recommendations">
+						<button type="button" class="panel-recommendation" *ngFor="let product of recommendations()" (click)="openProduct(product)">
+							<img [src]="product.image" [alt]="product.title">
+							<span>{{ product.title }}</span>
+						</button>
+					</div>
+				</div>
+			</ng-template>
+		</aside>
+
+		<aside class="header-panel" [class.active]="store.isPanelOpen('cart')">
+			<div class="header-panel__header">
+				<div>
+					<p class="header-panel__eyebrow">Cart preview</p>
+					<h2>{{ store.cartUniqueCount() }} product lines</h2>
+				</div>
+				<button type="button" class="header-panel__close" (click)="closePanel()">
+					<ion-icon name="close-outline"></ion-icon>
+				</button>
+			</div>
+
+			<div class="panel-list" *ngIf="store.cartItems().length; else cartEmpty">
+				<div class="panel-item panel-item--cart" *ngFor="let entry of store.cartItems()">
+					<button type="button" class="panel-item__media" (click)="openProduct(entry.product)">
+						<img [src]="entry.product.image" [alt]="entry.product.title">
+					</button>
+					<div class="panel-item__content">
+						<button type="button" class="panel-item__title" (click)="openProduct(entry.product)">{{ entry.product.title }}</button>
+						<p>{{ entry.product.group }} · ${{ entry.product.price | number:'1.2-2' }}</p>
+						<div class="panel-quantity">
+							<button type="button" (click)="updateQuantity(entry.product.id, entry.quantity - 1)">-</button>
+							<span>{{ entry.quantity }}</span>
+							<button type="button" (click)="updateQuantity(entry.product.id, entry.quantity + 1)">+</button>
+						</div>
+					</div>
+					<div class="panel-item__meta">
+						<strong>${{ entry.lineTotal | number:'1.2-2' }}</strong>
+						<button type="button" class="panel-item__ghost" (click)="removeFromCart(entry.product.id)">Remove</button>
+					</div>
+				</div>
+			</div>
+
+			<ng-template #cartEmpty>
+				<div class="panel-empty">
+					<h3>Your cart is empty</h3>
+					<p>Add products from the quick view, likes drawer or product grid to build a realistic demo checkout.</p>
+				</div>
+			</ng-template>
+
+			<div class="cart-summary">
+				<div>
+					<span>Subtotal</span>
+					<strong>${{ store.cartSubtotal() | number:'1.2-2' }}</strong>
+				</div>
+				<div>
+					<span>You save</span>
+					<strong>${{ store.cartSavings() | number:'1.2-2' }}</strong>
+				</div>
+				<button type="button" class="header-panel__primary" [disabled]="!store.cartItems().length" (click)="openPanel('account')">Proceed to demo checkout</button>
+				<button type="button" class="panel-item__ghost cart-summary__clear" *ngIf="store.cartItems().length" (click)="store.clearCart()">Clear cart</button>
+			</div>
+		</aside>
+	</div>
 </header>

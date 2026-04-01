@@ -6,7 +6,7 @@
 			<div class="footer-category-box" *ngFor="let directory of catalog.footerDirectories">
 				<h3 class="category-box-title">{{ directory.title }} :</h3>
 
-				<a href="#" class="footer-category-link" *ngFor="let link of directory.links">{{ link }}</a>
+				<button type="button" class="footer-category-link" *ngFor="let link of directory.links" (click)="selectCategory(link)">{{ link }}</button>
 			</div>
 		</div>
 	</div>
@@ -19,7 +19,7 @@
 				</li>
 
 				<li class="footer-nav-item" *ngFor="let item of catalog.footerColumns.popular">
-					<a href="#" class="footer-nav-link">{{ item }}</a>
+					<button type="button" class="footer-nav-link" (click)="selectCategory(item)">{{ item }}</button>
 				</li>
 			</ul>
 
@@ -63,7 +63,7 @@
 						<ion-icon name="location-outline"></ion-icon>
 					</div>
 
-					<address class="content">419 State 414 Rte Beaver Dams, New York(NY), 14812, USA</address>
+					<address class="content">{{ contact.address }}</address>
 				</li>
 
 				<li class="footer-nav-item flex">
@@ -71,7 +71,7 @@
 						<ion-icon name="call-outline"></ion-icon>
 					</div>
 
-					<a href="tel:+16075550123" class="footer-nav-link">+1 (607) 555-0123</a>
+					<span class="footer-nav-link">{{ contact.phone }}</span>
 				</li>
 
 				<li class="footer-nav-item flex">
@@ -79,7 +79,7 @@
 						<ion-icon name="mail-outline"></ion-icon>
 					</div>
 
-					<a href="mailto:support@anon-store.com" class="footer-nav-link">support@anon-store.com</a>
+					<a [href]="'mailto:' + contact.email" class="footer-nav-link">{{ contact.email }}</a>
 				</li>
 			</ul>
 		</div>
@@ -90,7 +90,7 @@
 			<img [src]="catalog.paymentImage" alt="payment method" class="payment-img">
 
 			<p class="copyright">
-				Copyright {{ year }} Anon Angular. Built from the original storefront and upgraded with Angular stateful UX.
+				Copyright {{ year }} {{ brandName }}. Curated and customized by Sayed Soeb for portfolio showcase use.
 			</p>
 		</div>
 	</div>

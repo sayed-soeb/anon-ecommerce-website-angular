@@ -13,6 +13,7 @@
 		<div class="quick-view__content">
 			<p class="quick-view__eyebrow">{{ activeProduct.group }}</p>
 			<h3 class="quick-view__title">{{ activeProduct.title }}</h3>
+			<p class="quick-view__meta">{{ activeProduct.category }} collection</p>
 
 			<div class="quick-view__price">
 				<span>${{ activeProduct.price | number:'1.2-2' }}</span>
@@ -21,11 +22,21 @@
 
 			<p class="quick-view__description">{{ activeProduct.description }}</p>
 
+			<div class="quick-view__quantity">
+				<span>Quantity</span>
+				<div class="quick-view__stepper">
+					<button type="button" (click)="changeQuantity(-1)">-</button>
+					<strong>{{ quantity() }}</strong>
+					<button type="button" (click)="changeQuantity(1)">+</button>
+				</div>
+			</div>
+
 			<div class="quick-view__actions">
 				<button type="button" class="add-cart-btn" (click)="addToCart(activeProduct.id)">add to cart</button>
-				<button type="button" class="btn-action" (click)="store.toggleWishlist(activeProduct.id)">
+				<button type="button" class="btn-action" [class.active]="store.isWishlisted(activeProduct.id)" (click)="store.toggleWishlist(activeProduct.id)">
 					<ion-icon [name]="store.isWishlisted(activeProduct.id) ? 'heart' : 'heart-outline'"></ion-icon>
 				</button>
+				<button type="button" class="quick-view__secondary" (click)="store.openPanel('wishlist')">view likes</button>
 			</div>
 		</div>
 	</div>

@@ -1,0 +1,10 @@
+.footer-category-link,
+.footer-nav-link {
+	background: transparent;
+	border: 0;
+	cursor: pointer;
+	font: inherit;
+	padding: 0;
+	text-align: left;
+	width: auto;
+}

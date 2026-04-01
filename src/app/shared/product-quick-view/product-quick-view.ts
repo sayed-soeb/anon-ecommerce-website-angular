@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { StoreState } from '../services/store-state';
 
 @Component({
@@ -11,12 +11,25 @@ import { StoreState } from '../services/store-state';
 export class ProductQuickView {
   readonly store = inject(StoreState);
   readonly product = computed(() => this.store.quickViewProduct());
+  readonly quantity = signal(1);
+
+  constructor() {
+    effect(() => {
+      this.product();
+      this.quantity.set(1);
+    });
+  }
 
   addToCart(productId: string): void {
-    this.store.addToCart(productId);
+    this.store.addToCart(productId, this.quantity());
+    this.store.openPanel('cart');
   }
 
   close(): void {
     this.store.closeQuickView();
+  }
+
+  changeQuantity(delta: number): void {
+    this.quantity.update((value) => Math.max(1, value + delta));
   }
 }

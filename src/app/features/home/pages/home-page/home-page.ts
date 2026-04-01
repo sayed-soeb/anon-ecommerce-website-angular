@@ -17,6 +17,17 @@ export class HomePage {
   readonly expandedSidebarGroups = signal<string[]>(['clothes']);
   readonly gridProducts = this.store.filteredGridProducts;
   readonly activeCategory = computed(() => this.store.selectedCategory());
+  readonly spotlightProducts = computed(() => this.store.filteredCatalogProducts().slice(0, 3));
+  readonly departmentCards = computed(() =>
+    this.catalog.sidebarGroups.map((group) => ({
+      id: group.id,
+      title: group.title,
+      icon: group.icon,
+      alt: group.alt,
+      filters: group.items,
+      primaryFilter: group.items[0]?.filter ?? group.title,
+    }))
+  );
   readonly countdownTick = signal(0);
 
   constructor() {
@@ -77,6 +88,10 @@ export class HomePage {
   clearFilters(): void {
     this.store.resetFilters();
   }
+
+	openPanel(panel: 'cart' | 'wishlist' | 'account'): void {
+		this.store.openPanel(panel);
+	}
 
   stars(product: Product): number[] {
     return Array.from({ length: Math.floor(product.rating) }, (_, index) => index);

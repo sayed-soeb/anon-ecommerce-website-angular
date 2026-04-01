@@ -1,0 +1,227 @@
+.shopping-intelligence {
+	margin-bottom: 28px;
+	position: relative;
+	z-index: 1;
+}
+
+.shopping-intelligence__hero {
+	align-items: end;
+	background:
+		radial-gradient(circle at top left, rgba(255, 194, 167, 0.5), transparent 26%),
+		linear-gradient(135deg, #fffaf6, #ffffff 58%, #fff1ec);
+	border: 1px solid rgba(0, 0, 0, 0.06);
+	border-radius: 32px;
+	box-shadow: 0 18px 45px rgba(24, 24, 24, 0.05);
+	display: grid;
+	gap: 18px;
+	grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+	margin-bottom: 18px;
+	overflow: hidden;
+	padding: 28px;
+}
+
+.shopping-intelligence__eyebrow {
+	color: var(--salmon-pink);
+	font-size: 0.74rem;
+	font-weight: 700;
+	letter-spacing: 0.16em;
+	margin-bottom: 10px;
+	text-transform: uppercase;
+}
+
+.shopping-intelligence__hero h2,
+.spotlight-copy h3 {
+	color: var(--eerie-black);
+	font-size: clamp(1.7rem, 3vw, 2.5rem);
+	line-height: 1.05;
+	margin-bottom: 12px;
+}
+
+.shopping-intelligence__hero p,
+.spotlight-copy p,
+.department-card__content p,
+.intelligence-stat p,
+.spotlight-card p {
+	color: var(--sonic-silver);
+	line-height: 1.6;
+	margin: 0;
+}
+
+.shopping-intelligence__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	justify-content: end;
+}
+
+.shopping-intelligence__action {
+	background: rgba(255, 255, 255, 0.88);
+	border: 1px solid rgba(17, 24, 39, 0.08);
+	border-radius: 999px;
+	color: var(--eerie-black);
+	font-weight: 700;
+	padding: 12px 16px;
+	width: auto;
+}
+
+.shopping-intelligence__action--dark {
+	background: linear-gradient(135deg, #111827, #394150);
+	border-color: transparent;
+	color: var(--white);
+}
+
+.shopping-intelligence__stats {
+	display: grid;
+	gap: 14px;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	margin-bottom: 18px;
+}
+
+.intelligence-stat,
+.department-card,
+.shopping-intelligence__spotlight {
+	background: rgba(255, 255, 255, 0.94);
+	border: 1px solid rgba(0, 0, 0, 0.06);
+	border-radius: 24px;
+	box-shadow: 0 14px 30px rgba(24, 24, 24, 0.04);
+	padding: 18px;
+}
+
+.intelligence-stat span {
+	color: var(--eerie-black);
+	display: block;
+	font-size: 1.8rem;
+	font-weight: 700;
+	margin-bottom: 6px;
+}
+
+.department-grid {
+	display: grid;
+	gap: 14px;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+	margin-bottom: 18px;
+}
+
+.department-card {
+	align-items: start;
+	display: grid;
+	gap: 14px;
+	grid-template-columns: 52px 1fr;
+	text-align: left;
+	transition: transform 0.2s ease, box-shadow 0.2s ease;
+	width: 100%;
+}
+
+.department-card:hover,
+.spotlight-card:hover {
+	box-shadow: 0 18px 40px rgba(24, 24, 24, 0.08);
+	transform: translateY(-3px);
+}
+
+.department-card__icon {
+	align-items: center;
+	background: linear-gradient(135deg, rgba(255, 241, 239, 1), rgba(255, 248, 230, 1));
+	border-radius: 18px;
+	display: inline-flex;
+	height: 52px;
+	justify-content: center;
+	width: 52px;
+}
+
+.department-card__content h3,
+.spotlight-card h4 {
+	color: var(--eerie-black);
+	font-size: 1rem;
+	margin-bottom: 6px;
+}
+
+.department-card__chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-top: 12px;
+}
+
+.department-card__chips span {
+	background: rgba(17, 24, 39, 0.05);
+	border-radius: 999px;
+	color: var(--eerie-black);
+	font-size: 0.74rem;
+	font-weight: 600;
+	padding: 6px 10px;
+}
+
+.shopping-intelligence__spotlight {
+	align-items: center;
+	display: grid;
+	gap: 18px;
+	grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+	padding: 22px;
+}
+
+.spotlight-grid {
+	display: grid;
+	gap: 12px;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.spotlight-card {
+	align-items: center;
+	background: linear-gradient(180deg, rgba(255, 255, 255, 1), rgba(255, 247, 243, 0.92));
+	border: 1px solid rgba(0, 0, 0, 0.06);
+	border-radius: 20px;
+	display: grid;
+	gap: 12px;
+	padding: 12px;
+	text-align: left;
+	transition: transform 0.2s ease, box-shadow 0.2s ease;
+	width: 100%;
+}
+
+.spotlight-card img {
+	border-radius: 16px;
+	height: 180px;
+	object-fit: cover;
+	width: 100%;
+}
+
+.spotlight-card span {
+	color: var(--salmon-pink);
+	font-weight: 700;
+}
+
+@media (max-width: 1200px) {
+	.department-grid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	.shopping-intelligence__spotlight,
+	.shopping-intelligence__hero {
+		grid-template-columns: 1fr;
+	}
+}
+
+@media (max-width: 767px) {
+	.shopping-intelligence__hero {
+		border-radius: 24px;
+		padding: 22px;
+	}
+
+	.shopping-intelligence__actions {
+		justify-content: start;
+	}
+
+	.shopping-intelligence__action {
+		width: auto;
+	}
+
+	.shopping-intelligence__stats,
+	.department-grid,
+	.spotlight-grid {
+		grid-template-columns: 1fr;
+	}
+
+	.spotlight-card img {
+		height: 150px;
+	}
+}
