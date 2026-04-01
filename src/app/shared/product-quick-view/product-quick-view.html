@@ -1,0 +1,32 @@
+<div class="quick-view" *ngIf="product() as activeProduct">
+	<div class="quick-view__overlay" (click)="close()"></div>
+
+	<div class="quick-view__dialog">
+		<button type="button" class="quick-view__close" (click)="close()">
+			<ion-icon name="close-outline"></ion-icon>
+		</button>
+
+		<div class="quick-view__media">
+			<img [src]="activeProduct.hoverImage || activeProduct.image" [alt]="activeProduct.title">
+		</div>
+
+		<div class="quick-view__content">
+			<p class="quick-view__eyebrow">{{ activeProduct.group }}</p>
+			<h3 class="quick-view__title">{{ activeProduct.title }}</h3>
+
+			<div class="quick-view__price">
+				<span>${{ activeProduct.price | number:'1.2-2' }}</span>
+				<del *ngIf="activeProduct.originalPrice">${{ activeProduct.originalPrice | number:'1.2-2' }}</del>
+			</div>
+
+			<p class="quick-view__description">{{ activeProduct.description }}</p>
+
+			<div class="quick-view__actions">
+				<button type="button" class="add-cart-btn" (click)="addToCart(activeProduct.id)">add to cart</button>
+				<button type="button" class="btn-action" (click)="store.toggleWishlist(activeProduct.id)">
+					<ion-icon [name]="store.isWishlisted(activeProduct.id) ? 'heart' : 'heart-outline'"></ion-icon>
+				</button>
+			</div>
+		</div>
+	</div>
+</div>

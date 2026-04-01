@@ -1,0 +1,10 @@
+<div class="overlay" [class.active]="store.isOverlayVisible()" (click)="closeOverlayPanels()"></div>
+
+<app-newsletter-modal></app-newsletter-modal>
+<app-notification-toast></app-notification-toast>
+<app-header></app-header>
+
+<router-outlet></router-outlet>
+
+<app-footer></app-footer>
+<app-product-quick-view></app-product-quick-view>

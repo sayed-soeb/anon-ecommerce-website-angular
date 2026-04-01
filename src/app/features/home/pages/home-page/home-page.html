@@ -1,0 +1,347 @@
+<main>
+	<div class="banner">
+		<div class="container">
+			<div class="slider-container has-scrollbar">
+				<div class="slider-item" *ngFor="let banner of catalog.banners">
+					<img [src]="banner.image" [alt]="banner.alt" class="banner-img">
+
+					<div class="banner-content">
+						<p class="banner-subtitle">{{ banner.subtitle }}</p>
+						<h2 class="banner-title">{{ banner.title }}</h2>
+						<p class="banner-text">{{ banner.priceLabel }}</p>
+						<button type="button" class="banner-btn" (click)="selectCategory(banner.category)">Shop now</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="category">
+		<div class="container">
+			<div class="category-item-container has-scrollbar">
+				<div class="category-item" *ngFor="let category of catalog.categories">
+					<div class="category-img-box">
+						<img [src]="category.image" [alt]="category.alt" width="30">
+					</div>
+
+					<div class="category-content-box">
+						<div class="category-content-flex">
+							<h3 class="category-item-title">{{ category.title }}</h3>
+							<p class="category-item-amount">({{ category.amount }})</p>
+						</div>
+
+						<button
+							type="button"
+							class="category-btn"
+							[class.is-active]="activeCategory() === category.filter"
+							(click)="selectCategory(category.filter)"
+						>
+							Show all
+						</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="product-container">
+		<div class="container">
+			<div class="sidebar has-scrollbar" [class.active]="store.isSidebarOpen()">
+				<div class="sidebar-category">
+					<div class="sidebar-top">
+						<h2 class="sidebar-title">Category</h2>
+
+						<button type="button" class="sidebar-close-btn" (click)="store.closeSidebar()">
+							<ion-icon name="close-outline"></ion-icon>
+						</button>
+					</div>
+
+					<ul class="sidebar-menu-category-list">
+						<li class="sidebar-menu-category" *ngFor="let group of catalog.sidebarGroups">
+							<button type="button" class="sidebar-accordion-menu" (click)="toggleSidebarGroup(group.id)">
+								<div class="menu-title-flex">
+									<img [src]="group.icon" [alt]="group.alt" width="20" height="20" class="menu-title-img">
+									<p class="menu-title">{{ group.title }}</p>
+								</div>
+
+								<div>
+									<ion-icon name="add-outline" class="add-icon"></ion-icon>
+									<ion-icon name="remove-outline" class="remove-icon"></ion-icon>
+								</div>
+							</button>
+
+							<ul class="sidebar-submenu-category-list" [class.active]="isSidebarGroupOpen(group.id)">
+								<li class="sidebar-submenu-category" *ngFor="let item of group.items">
+									<button type="button" class="sidebar-submenu-title" (click)="selectCategory(item.filter)">
+										<p class="product-name">{{ item.label }}</p>
+										<data class="stock" title="Available Stock">{{ item.stock }}</data>
+									</button>
+								</li>
+							</ul>
+						</li>
+					</ul>
+				</div>
+
+				<div class="product-showcase">
+					<h3 class="showcase-heading">best sellers</h3>
+
+					<div class="showcase-wrapper">
+						<div class="showcase-container">
+							<div class="showcase" *ngFor="let product of catalog.bestSellers">
+								<button type="button" class="showcase-img-box" (click)="showQuickView(product)">
+									<img [src]="product.image" [alt]="product.title" width="75" height="75" class="showcase-img">
+								</button>
+
+								<div class="showcase-content">
+									<button type="button" (click)="showQuickView(product)">
+										<h4 class="showcase-title">{{ product.title }}</h4>
+									</button>
+
+									<div class="showcase-rating">
+										<ion-icon *ngFor="let _ of stars(product)" name="star"></ion-icon>
+										<ion-icon *ngIf="hasHalfStar(product)" name="star-half-outline"></ion-icon>
+									</div>
+
+									<div class="price-box">
+										<del *ngIf="product.originalPrice">${{ product.originalPrice | number:'1.2-2' }}</del>
+										<p class="price">${{ product.price | number:'1.2-2' }}</p>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="product-box">
+				<div class="product-minimal">
+					<div class="product-showcase" *ngFor="let section of catalog.productSections">
+						<h2 class="title">{{ section.title }}</h2>
+
+						<div class="showcase-wrapper has-scrollbar">
+							<div class="showcase-container">
+								<div class="showcase" *ngFor="let product of getSectionProducts(section.productIds)">
+									<button type="button" class="showcase-img-box" (click)="showQuickView(product)">
+										<img [src]="product.image" [alt]="product.title" width="70" class="showcase-img">
+									</button>
+
+									<div class="showcase-content">
+										<button type="button" (click)="showQuickView(product)">
+											<h4 class="showcase-title">{{ product.title }}</h4>
+										</button>
+
+										<button type="button" class="showcase-category" (click)="selectCategory(product.group)">{{ product.group }}</button>
+
+										<div class="price-box">
+											<p class="price">${{ product.price | number:'1.2-2' }}</p>
+											<del *ngIf="product.originalPrice">${{ product.originalPrice | number:'1.2-2' }}</del>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="product-featured">
+					<h2 class="title">Deal of the day</h2>
+
+					<div class="showcase-wrapper has-scrollbar">
+						<div class="showcase-container" *ngFor="let deal of catalog.featuredDeals">
+							<div class="showcase">
+								<div class="showcase-banner">
+									<img [src]="deal.image" [alt]="deal.title" class="showcase-img">
+								</div>
+
+								<div class="showcase-content">
+									<div class="showcase-rating">
+										<ion-icon *ngFor="let _ of stars(deal)" name="star"></ion-icon>
+									</div>
+
+									<button type="button" (click)="showQuickView(deal)">
+										<h3 class="showcase-title">{{ deal.title }}</h3>
+									</button>
+
+									<p class="showcase-desc">{{ deal.description }}</p>
+
+									<div class="price-box">
+										<p class="price">${{ deal.price | number:'1.2-2' }}</p>
+										<del *ngIf="deal.originalPrice">${{ deal.originalPrice | number:'1.2-2' }}</del>
+									</div>
+
+									<button type="button" class="add-cart-btn" (click)="addToCart(deal.id)">add to cart</button>
+
+									<div class="showcase-status">
+										<div class="wrapper">
+											<p>already sold: <b>{{ deal.sold }}</b></p>
+											<p>available: <b>{{ deal.available }}</b></p>
+										</div>
+
+										<div class="showcase-status-bar">
+											<span [style.width]="getProgressWidth(deal)"></span>
+										</div>
+									</div>
+
+									<div class="countdown-box">
+										<p class="countdown-desc">Hurry Up! Offer ends in:</p>
+
+										<div class="countdown">
+											<div class="countdown-content">
+												<p class="display-number">{{ getCountdown(deal.expiresAt).days }}</p>
+												<p class="display-text">Days</p>
+											</div>
+
+											<div class="countdown-content">
+												<p class="display-number">{{ getCountdown(deal.expiresAt).hours }}</p>
+												<p class="display-text">Hours</p>
+											</div>
+
+											<div class="countdown-content">
+												<p class="display-number">{{ getCountdown(deal.expiresAt).minutes }}</p>
+												<p class="display-text">Min</p>
+											</div>
+
+											<div class="countdown-content">
+												<p class="display-number">{{ getCountdown(deal.expiresAt).seconds }}</p>
+												<p class="display-text">Sec</p>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="product-main">
+					<div class="catalog-header">
+						<h2 class="title">New Products</h2>
+
+						<button type="button" class="catalog-reset" *ngIf="activeCategory() !== 'All' || !!store.searchQuery()" (click)="clearFilters()">
+							Clear filters
+						</button>
+					</div>
+
+					<div class="product-grid">
+						<div class="showcase" *ngFor="let product of gridProducts()">
+							<div class="showcase-banner">
+								<img [src]="product.image" [alt]="product.title" width="300" class="product-img default">
+								<img *ngIf="product.hoverImage" [src]="product.hoverImage" [alt]="product.title" width="300" class="product-img hover">
+
+								<p class="showcase-badge" *ngIf="product.badge" [class.angle]="product.badgeStyle === 'black' || product.badgeStyle === 'pink'" [class.black]="product.badgeStyle === 'black'" [class.pink]="product.badgeStyle === 'pink'">
+									{{ product.badge }}
+								</p>
+
+								<div class="showcase-actions">
+									<button type="button" class="btn-action" [class.active]="isWishlisted(product.id)" (click)="toggleWishlist(product.id)">
+										<ion-icon [name]="isWishlisted(product.id) ? 'heart' : 'heart-outline'"></ion-icon>
+									</button>
+
+									<button type="button" class="btn-action" (click)="showQuickView(product)">
+										<ion-icon name="eye-outline"></ion-icon>
+									</button>
+
+									<button type="button" class="btn-action" (click)="selectCategory(product.group)">
+										<ion-icon name="repeat-outline"></ion-icon>
+									</button>
+
+									<button type="button" class="btn-action" (click)="addToCart(product.id)">
+										<ion-icon name="bag-add-outline"></ion-icon>
+									</button>
+								</div>
+							</div>
+
+							<div class="showcase-content">
+								<button type="button" class="showcase-category" (click)="selectCategory(product.group)">{{ product.group }}</button>
+
+								<button type="button" (click)="showQuickView(product)">
+									<h3 class="showcase-title">{{ product.title }}</h3>
+								</button>
+
+								<div class="showcase-rating">
+									<ion-icon *ngFor="let _ of stars(product)" name="star"></ion-icon>
+									<ion-icon *ngIf="hasHalfStar(product)" name="star-half-outline"></ion-icon>
+								</div>
+
+								<div class="price-box">
+									<p class="price">${{ product.price | number:'1.2-2' }}</p>
+									<del *ngIf="product.originalPrice">${{ product.originalPrice | number:'1.2-2' }}</del>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="empty-state" *ngIf="!gridProducts().length">
+						<h3>No products match the current search or category.</h3>
+						<p>Try removing the filter or searching with a broader term.</p>
+						<button type="button" class="banner-btn" (click)="clearFilters()">Reset catalog</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div>
+		<div class="container">
+			<div class="testimonials-box">
+				<div class="testimonial">
+					<h2 class="title">testimonial</h2>
+
+					<div class="testimonial-card">
+						<img [src]="catalog.testimonial.image" [alt]="catalog.testimonial.name" class="testimonial-banner" width="80" height="80">
+						<p class="testimonial-name">{{ catalog.testimonial.name }}</p>
+						<p class="testimonial-title">{{ catalog.testimonial.title }}</p>
+						<img src="assets/images/icons/quotes.svg" alt="quotation" class="quotation-img" width="26">
+						<p class="testimonial-desc">{{ catalog.testimonial.quote }}</p>
+					</div>
+				</div>
+
+				<div class="cta-container">
+					<img [src]="catalog.cta.image" [alt]="catalog.cta.title" class="cta-banner">
+
+					<button type="button" class="cta-content" (click)="selectCategory(catalog.cta.category)">
+						<p class="discount">{{ catalog.cta.subtitle }}</p>
+						<h2 class="cta-title">{{ catalog.cta.title }}</h2>
+						<p class="cta-text">{{ catalog.cta.caption }}</p>
+						<span class="cta-btn">Shop now</span>
+					</button>
+				</div>
+
+				<div class="service">
+					<h2 class="title">Our Services</h2>
+
+					<div class="service-container">
+						<button type="button" class="service-item" *ngFor="let service of catalog.serviceItems">
+							<div class="service-icon">
+								<ion-icon [name]="service.icon"></ion-icon>
+							</div>
+
+							<div class="service-content">
+								<h3 class="service-title">{{ service.title }}</h3>
+								<p class="service-desc">{{ service.description }}</p>
+							</div>
+						</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="blog">
+		<div class="container">
+			<div class="blog-container has-scrollbar">
+				<div class="blog-card" *ngFor="let post of catalog.blogPosts">
+					<button type="button" class="blog-banner-box">
+						<img [src]="post.image" [alt]="post.title" width="300" class="blog-banner">
+					</button>
+
+					<div class="blog-content">
+						<button type="button" class="blog-category" (click)="selectCategory(post.category)">{{ post.category }}</button>
+						<button type="button"><h3 class="blog-title">{{ post.title }}</h3></button>
+						<p class="blog-meta">{{ post.author }} / <time [attr.datetime]="post.publishedAt">{{ post.publishedAt | date:'mediumDate' }}</time></p>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</main>
